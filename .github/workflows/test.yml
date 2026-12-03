@@ -3,7 +3,7 @@ name: tests
 on:
   push:
     branches:
-      - master
+      - main
   pull_request:
   schedule:
     - cron: '0 0 * * 1'  # run every Monday
@@ -13,61 +13,70 @@ on:
 env:
   PYTEST_ADDOPTS: "--color=yes"
 
+permissions:
+  contents: read
+
 jobs:
   tests:
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-26-intel, windows-latest]
-        python-version: ["3.13"]
-    defaults:
-      run:
-        shell: bash -l {0}
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        environment: [default]
+        include:
+          - os: ubuntu-latest
+            environment: oldest
     steps:
     - name: Initialisation
-      uses: actions/checkout@v4
-    - name: Set up conda
-      uses: conda-incubator/setup-miniconda@v3
+      uses: actions/checkout@v7
+    - name: Set up pixi
+      uses: prefix-dev/setup-pixi@v0.11.3
       with:
-        python-version: ${{ matrix.python-version }}
-        auto-update-conda: true
-        activate-environment: conda-environment
-        environment-file: .github/environment.yml
-    - name: Install package
-      run: python -m pip install .[dev]
+        environments: ${{ matrix.environment }}
     - name: Unit tests
-      run: invoke test.unittest
-      if: matrix.os != 'ubuntu-latest'
+      run: pixi run -e ${{ matrix.environment }} test-unit
+      if: matrix.os != 'ubuntu-latest' || matrix.environment == 'oldest'
     - name: Unit tests with coverage
-      run: invoke test.coverage
-      if: matrix.os == 'ubuntu-latest'
+      run: pixi run -e ${{ matrix.environment }} test-coverage
+      if: matrix.os == 'ubuntu-latest' && matrix.environment == 'default'
     - name: Documentation tests
-      run: invoke test.docs
+      run: pixi run -e ${{ matrix.environment }} test-docs
     - name: Jupyter notebook tests
-      run: invoke test.ipynb
+      run: pixi run -e ${{ matrix.environment }} test-ipynb
+    - name: Upload pixi lock file
+      if: always() && matrix.os == 'ubuntu-latest' && matrix.environment == 'default'
+      uses: actions/upload-artifact@v7
+      with:
+        name: pixi-lock
+        path: pixi.lock
+        retention-days: 3
+        if-no-files-found: ignore
     - name: Upload coverage to Codecov.io
-      uses: codecov/codecov-action@v1
-      if: matrix.os == 'ubuntu-latest'
+      uses: codecov/codecov-action@v7
+      if: matrix.os == 'ubuntu-latest' && matrix.environment == 'default'
+      with:
+        use_oidc: true
 
   tests-oommf-compiled:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash -l {0}
     steps:
     - name: Initialisation
-      uses: actions/checkout@v2
+      uses: actions/checkout@v7
     - name: Set up Python
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
-        python-version: 3.13
+        python-version: '3.14'
     - name: Install Tk/Tcl
       run: sudo apt-get update && sudo apt-get install tk-dev tcl-dev
     - name: Clone OOMMF
-      uses: actions/checkout@v2
+      uses: actions/checkout@v7
       with:
         repository: fangohr/oommf
-        path: opt  # to mimic directory structure of conda
+        path: opt
     - name: Compile OOMMF
       run: |
         cd opt
@@ -86,7 +95,7 @@ jobs:
         echo "OOMMFTCL=$GITHUB_WORKSPACE/opt/oommf/oommf.tcl" >> $GITHUB_ENV
         echo "PATH=$GITHUB_WORKSPACE/bin:$PATH" >> $GITHUB_ENV
     - name: Install testing packages
-      run: python -m pip install --upgrade pip pytest-cov nbval pycodestyle invoke
+      run: python -m pip install --upgrade pip pytest-cov nbval pycodestyle
     - name: Install ubermag dependencies
       run: |
         python -m pip install git+https://github.com/ubermag/ubermagutil.git
@@ -98,11 +107,11 @@ jobs:
     - name: Install package
       run: python -m pip install .
     - name: Unit tests
-      run: invoke test.unittest
+      run: python -c "import sys, oommfc; sys.exit(oommfc.test())"
     - name: Documentation tests
-      run: invoke test.docs
+      run: pytest -v --doctest-modules --ignore oommfc/tests oommfc
     - name: Jupyter notebook tests
-      run: invoke test.ipynb
+      run: pytest -v --nbval --nbval-sanitize-with nbval.cfg docs
 
   build:
     needs:
@@ -110,20 +119,19 @@ jobs:
       - tests-oommf-compiled
     name: Build wheel and sdist
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash -l {0}
     steps:
-    - uses: actions/checkout@v2
-    - uses: actions/setup-python@v5
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
       with:
-        python-version: '3.13'
-    - name: Install pypa/build
-      run: python -m pip install --user build
+        python-version: '3.14'
+    - name: Install build and twine
+      run: python -m pip install build twine
     - name: Build wheel and source tarball
       run: python -m build
+    - name: Check distributions
+      run: twine check --strict dist/*
     - name: Store the distribution packages
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: python-package-distributions
         path: dist/

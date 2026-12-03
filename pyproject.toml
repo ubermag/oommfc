@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "oommfc"
 version = "0.66.0"
 description = "OOMMF calculator."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 
@@ -44,17 +44,6 @@ dependencies = [
     "micromagneticdata>=0.66.0"
 ]
 
-[project.optional-dependencies]
-dev = [
-    "build",
-    "invoke",
-    "nbval",
-    "pre-commit",
-    "pytest-cov",
-    "twine",
-    "tomli; python_version < '3.11'",
-]
-
 [project.urls]
 homepage = "https://ubermag.github.io"
 documentation = "https://ubermag.github.io/documentation/oommfc"
@@ -70,7 +59,6 @@ oommfc = "oommfc.plugins:table_from_file"
 omit = ["oommfc/tests/*"]
 
 [tool.ruff.lint]
-ignore-init-module-imports = true  # do not remove unused imports in __init__ and warn instead
 select = [
     "B",   # flake8-bugbear
     "E",   # pycodestyle
@@ -127,3 +115,43 @@ contributors = [
 about = """
 - An Object Oriented MicroMagnetic Framework [OOMMF](https://math.nist.gov/oommf/) calculator for computational magnetism models defined with `micromagneticmodel`.
 """
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+
+[tool.pixi.dependencies]
+oommf = "*"
+
+[tool.pixi.pypi-dependencies]
+oommfc = { path = ".", editable = true }
+ubermagutil = { git = "https://github.com/ubermag/ubermagutil.git" }
+ubermagtable = { git = "https://github.com/ubermag/ubermagtable.git" }
+discretisedfield = { git = "https://github.com/ubermag/discretisedfield.git" }
+micromagneticmodel = { git = "https://github.com/ubermag/micromagneticmodel.git" }
+micromagneticdata = { git = "https://github.com/ubermag/micromagneticdata.git" }
+micromagnetictests = { git = "https://github.com/ubermag/micromagnetictests.git" }
+mag2exp = { git = "https://github.com/ubermag/mag2exp.git" }
+
+[tool.pixi.feature.oldest.dependencies]
+python = "3.11.*"
+
+[tool.pixi.feature.py314.dependencies]
+python = "3.14.*"
+
+[tool.pixi.feature.dev.dependencies]
+nbval = "*"
+pytest-cov = "*"
+pre-commit = "*"
+jupyterlab = "*"
+
+[tool.pixi.environments]
+default = ["py314", "dev"]
+oldest = ["oldest", "dev"]
+
+[tool.pixi.tasks]
+test = { depends-on = ["test-unit", "test-docs", "test-ipynb"] }
+test-unit = { cmd = 'python -c "import sys, oommfc; sys.exit(oommfc.test())"', env = { MPLBACKEND = "Agg" } }
+test-coverage = { cmd = "pytest -v --cov oommfc --cov-report xml", env = { MPLBACKEND = "Agg" } }
+test-docs = { cmd = "pytest -v --doctest-modules --ignore oommfc/tests oommfc", env = { MPLBACKEND = "Agg" } }
+test-ipynb = "pytest -v --nbval --nbval-sanitize-with nbval.cfg docs"
