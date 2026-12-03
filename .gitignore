@@ -15,3 +15,5 @@ build/
 dist/
 *.egg-info/
 _autosummary/
+.pixi/
+pixi.lock

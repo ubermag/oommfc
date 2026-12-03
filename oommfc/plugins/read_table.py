@@ -72,7 +72,7 @@ def _units(lines, cols):
     """Map column names to the units from the lines of an OOMMF ``.odt`` file."""
     uline = next(line for line in lines if line.startswith("# Units:"))
     units = [re.sub(r"[{}]", "", unit) for unit in uline.split()[2:]]
-    return dict(zip(cols, units))
+    return dict(zip(cols, units, strict=True))
 
 
 def _rename_column(name, cols_dict):

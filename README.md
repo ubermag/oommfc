@@ -14,11 +14,11 @@
 | Description | Badge |
 | --- | --- |
 | Tests | [![tests](https://github.com/ubermag/oommfc/actions/workflows/test.yml/badge.svg)](https://github.com/ubermag/oommfc/actions/workflows/test.yml) |
-| Linting | [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/ubermag/oommfc/master.svg)](https://results.pre-commit.ci/latest/github/ubermag/oommfc/master) |
+| Linting | [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/ubermag/oommfc/main.svg)](https://results.pre-commit.ci/latest/github/ubermag/oommfc/main) |
 |         | [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black) |
 | Releases | [![PyPI version](https://badge.fury.io/py/oommfc.svg)](https://badge.fury.io/py/oommfc) |
 |          | [![Anaconda-Server Badge](https://anaconda.org/conda-forge/oommfc/badges/version.svg)](https://anaconda.org/conda-forge/oommfc) |
-| Coverage | [![codecov](https://codecov.io/gh/ubermag/oommfc/branch/master/graph/badge.svg?token=hcK4fofmrL)](https://codecov.io/gh/ubermag/oommfc) |
+| Coverage | [![codecov](https://codecov.io/gh/ubermag/oommfc/branch/main/graph/badge.svg?token=hcK4fofmrL)](https://codecov.io/gh/ubermag/oommfc) |
 | Documentation | [![Documentation](https://img.shields.io/badge/Docs-ubermag.github.io-blue)](https://ubermag.github.io/documentation/oommfc.html) |
 | YouTube | [![YouTube](https://img.shields.io/badge/YouTube-ubermag-blue)](https://www.youtube.com/channel/UC7MSqVQSMFV42R1jAYmKGLg) |
 | Binder | [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/ubermag/oommfc/latest?urlpath=lab/tree/docs) |
@@ -34,7 +34,7 @@
 - An Object Oriented MicroMagnetic Framework [OOMMF](https://math.nist.gov/oommf/) calculator for computational magnetism models defined with `micromagneticmodel`.
 
 
-It is available on Windows, MacOS, and Linux. It requires Python 3.8+.
+It is available on Windows, MacOS, and Linux. It requires Python 3.11+.
 
 ## Documentation
 
