@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oommfc"
-version = "0.66.0"
+version = "0.67.0"
 description = "OOMMF calculator."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -37,11 +37,11 @@ classifiers = [
 ]
 
 dependencies = [
-    "micromagneticmodel>=0.65.0",
-    "micromagnetictests>=0.64.0",
-    "ubermagtable>=0.62.0",
-    "ubermagutil>=0.64.0",
-    "micromagneticdata>=0.66.0"
+    "micromagneticmodel>=0.66.0",
+    "micromagnetictests>=0.64.1",
+    "ubermagtable>=0.63.0",
+    "ubermagutil>=0.64.1",
+    "micromagneticdata>=0.67.0"
 ]
 
 [project.urls]
